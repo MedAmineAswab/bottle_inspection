@@ -63,6 +63,6 @@ bottle-inspection/
 
 | Rôle | Nom | Identifiant GitHub | Travail de la semaine 1 |
 | --- | --- | --- | --- |
-| Membre A | [Nom 1] | [@MedAmineAswab] | |
+| Membre A | [ASWAB MOHAMED AMINE] | [@MedAmineAswab] | |
 | Membre B | [MOUSSAOUI REDA] | [@MOUSSOAUIREDA] | |
-| Membre C | [Nom 3] | [@mehdi13304] | |
+| Membre C | [AMMAL MEHDI] | [@mehdi13304] | |
