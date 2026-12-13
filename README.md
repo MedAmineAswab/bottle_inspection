@@ -57,7 +57,7 @@ bottle-inspection/
 ## Points de cadrage à trancher
 
 - **Pourcentage de défaut** : surface du masque rapportée à la bouteille, ou score d'anomalie normalisé.
-- **Type de défaut** : un modèle de détection non supervisé donne un score et un masque, pas une classe ; la méthode de classification reste à choisir.
+- **Type de défaut** : un modèle de détection non supervisé donne un score et un masque, pas une classe ; la méthode de classification reste à choisir
 
 ## Membres du trinôme
 
