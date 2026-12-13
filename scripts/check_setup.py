@@ -100,7 +100,10 @@ def check_git() -> None:
     if len(authors) >= MIN_AUTHORS:
         ok(f"{len(authors)} auteurs de commits : {', '.join(authors)}")
     elif authors:
-        warn(f"{len(authors)} auteur(s) seulement : les deux membres doivent pousser un commit")
+        warn(
+            f"{len(authors)} auteur(s) seulement sur {MIN_AUTHORS} attendus : "
+            "les trois membres du trinôme doivent chacun pousser un commit"
+        )
     else:
         warn("aucun commit encore")
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout
@@ -108,6 +111,8 @@ def check_git() -> None:
         err(".venv/ est suivi par Git : git rm -r --cached .venv")
     else:
         ok(".venv/ n'est pas suivi par Git")
+        
+
 
 def check_cadrage() -> None:
     print("Fiches de cadrage")

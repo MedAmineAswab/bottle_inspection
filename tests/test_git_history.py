@@ -8,8 +8,7 @@ from pathlib import Path
 
 import pytest
 
-MIN_AUTHORS = 2  # un binôme : deux auteurs de commits
-
+MIN_AUTHORS = 3  # un trinôme : trois auteurs de commits
 
 def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout
@@ -34,7 +33,7 @@ def test_each_member_has_committed(git_root: Path):
     out = _git(git_root, "shortlog", "-sn", "--all")
     authors = [line.split("\t", 1)[1].strip() for line in out.splitlines() if "\t" in line]
     assert len(authors) >= MIN_AUTHORS, (
-        f"{len(authors)} auteur(s) de commits, {MIN_AUTHORS} attendus (un par membre du binôme) : {authors}"
+        f"{len(authors)} auteur(s) de commits, {MIN_AUTHORS} attendus (un par membre du trinôme) : {authors}"
     )
 
 
