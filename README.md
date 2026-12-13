@@ -65,4 +65,4 @@ bottle-inspection/
 | --- | --- | --- | --- |
 | Membre A | [Nom 1] | [@MedAmineAswab] | |
 | Membre B | [MOUSSAOUI REDA] | [@MOUSSOAUIREDA] | |
-| Membre C | [Nom 3] | [@login] | |
+| Membre C | [Nom 3] | [@mehdi13304] | |
