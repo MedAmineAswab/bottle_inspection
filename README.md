@@ -25,6 +25,52 @@ photo de bouteille --> interface Streamlit --> API FastAPI --> modèle de détec
 
 L'interface ne charge jamais le modèle : elle passe par l'API, qui est le seul point d'accès au modèle.
 
+### Architecture de l'interface Streamlit (Membre C : AMMAL MEHDI)
+
+L'interface Streamlit (`ui/app.py`) assure l'interaction avec l'utilisateur et la communication avec l'API FastAPI.
+
+Fonctionnement :
+
+1. Affichage du titre du projet et de l'état de connexion à l'API.
+2. Importation d'une seule image de bouteille.
+3. Vérification si l'image a déjà été analysée afin d'éviter les doublons.
+4. Envoi de l'image originale à l'API pour analyse.
+5. Récupération des résultats retournés par l'API.
+6. Affichage du résultat :
+   - État de la bouteille : normale ou défectueuse.
+   - Pourcentage de défaut.
+   - Type de défaut.
+   - Image originale et masque du défaut côte à côte.
+   - Image avec le masque superposé.
+
+**Architecture de communication :**
+
+```text
+Utilisateur
+    |
+    v
+Interface Streamlit (ui/app.py)
+    |
+    | Image originale
+    v
+API FastAPI (app/)
+    |
+    | Prétraitement de l'image
+    v
+Modèle IA
+    |
+    | Prédiction et masque
+    v
+API FastAPI
+    |
+    | Résultats JSON
+    v
+Interface Streamlit
+    |
+    v
+Affichage des résultats
+```
+
 ## Démarrage rapide
 
 ```powershell
