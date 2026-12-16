@@ -69,9 +69,23 @@ def process_image(image_bytes: bytes):
 
 
 
+
 def encode_image(image):
     if image is None:
         return None
+
+    # Si l'image est au format PIL
+    if isinstance(image, Image.Image):
+        image = np.array(image)
+
+    # Vérifier que l'image est un tableau NumPy
+    if not isinstance(image, np.ndarray):
+        raise TypeError(
+            f"Type d'image non supporté : {type(image)}"
+        )
+
+    # S'assurer que les données sont compatibles avec OpenCV
+    image = np.ascontiguousarray(image)
 
     # Encoder l'image au format PNG
     success, buffer = cv2.imencode(".png", image)
@@ -79,9 +93,6 @@ def encode_image(image):
     if not success:
         raise ValueError("Erreur lors de l'encodage de l'image")
 
-    # Convertir les données binaires en Base64
-    image_base64 = base64.b64encode(
+    return base64.b64encode(
         buffer.tobytes()
     ).decode("utf-8")
-
-    return image_base64
