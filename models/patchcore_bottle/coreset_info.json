@@ -1,0 +1,8 @@
+{
+  "method": "greedy coreset",
+  "ratio": 0.025,
+  "projection_dim": 128,
+  "source_vectors": 163856,
+  "selected_vectors": 8192,
+  "seeded": false
+}

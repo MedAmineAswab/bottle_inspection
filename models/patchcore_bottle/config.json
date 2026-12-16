@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "input_size": [224, 224],
+  "mean": [0.485, 0.456, 0.406],
+  "std": [0.229, 0.224, 0.225],
+  "backbone": "resnet50",
+  "weights": "IMAGENET1K_V2",
+  "layers": ["layer2", "layer3"],
+  "feature_dim": 1536,
+  "patch_grid": [28, 28],
+  "pixel_threshold": 22.975094,
+  "image_threshold": 22.975094,
+   "memory_bank": {
+    "file": "memory_bank.pt",
+    "shape": [
+      8192,
+      1536
+    ],
+    "sha256": "89244d1b0b9f3db37a1462fa0dadd083763bfe97a5e3f3a0ac309e83f3a4c1ea"
+  }
+}
