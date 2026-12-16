@@ -1,8 +1,10 @@
 
 from io import BytesIO
-
 import numpy as np
 from PIL import Image, UnidentifiedImageError
+import cv2
+import base64
+import numpy as np
 
 
 class ImageValidationError(Exception):
@@ -64,3 +66,22 @@ def process_image(image_bytes: bytes):
         raise ImageValidationError(
             "Le fichier envoyé n'est pas une image valide."
         )
+
+
+
+def encode_image(image):
+    if image is None:
+        return None
+
+    # Encoder l'image au format PNG
+    success, buffer = cv2.imencode(".png", image)
+
+    if not success:
+        raise ValueError("Erreur lors de l'encodage de l'image")
+
+    # Convertir les données binaires en Base64
+    image_base64 = base64.b64encode(
+        buffer.tobytes()
+    ).decode("utf-8")
+
+    return image_base64

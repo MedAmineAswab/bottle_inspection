@@ -1,17 +1,15 @@
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
 
-from api.image_utils import process_image, ImageValidationError
+from api.image_utils import ImageValidationError
 from api.predictor import predict
 from api.schemas import PredictionResponse
-
 
 app = FastAPI(
     title="Bottle Inspection API",
     description="API de detection des defauts sur les bouteilles",
     version="1.0.0"
 )
-
 
 @app.get("/health")
 def health():
@@ -20,17 +18,10 @@ def health():
         "message": "Bottle Inspection API is running"
     }
 
-
 @app.post("/predict", response_model=PredictionResponse)
 async def predict_endpoint(image: UploadFile = File(...)):
-
     try:
-        image_bytes = await image.read()
-
-        processed_image, _, _ = process_image(image_bytes)
-
-        result = predict(processed_image)
-
+        result = predict(image)
         return PredictionResponse(**result)
 
     except ImageValidationError as error:
@@ -39,8 +30,10 @@ async def predict_endpoint(image: UploadFile = File(...)):
             detail=str(error)
         )
 
-    except Exception:
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
-            detail="Une erreur interne est survenue pendant la prediction."
+            detail=str(error)
         )
