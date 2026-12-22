@@ -1,5 +1,7 @@
+
 # Environnement Python
 .venv/
+venv/
 __pycache__/
 *.pyc
 *.egg-info/
@@ -8,8 +10,9 @@ build/
 
 # Secrets
 .env
+.env.*
 
-# Artefacts lourds (DVC et MLflow à partir de la semaine 7)
+# Artefacts lourds (DVC et MLflow)
 models/*
 !models/.gitkeep
 data/*
@@ -17,6 +20,16 @@ data/*
 !data/sample_reviews.csv
 mlruns/
 mlflow.db
+
+# CNN - datasets et artefacts
+cnn/raw/
+cnn/data/
+cnn/checkpoints/
+
+# Poids des modèles
+*.pt
+*.pth
+*.onnx
 
 # Éditeurs et système
 .vscode/*

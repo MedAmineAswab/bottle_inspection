@@ -169,13 +169,20 @@ st.divider()
 
 st.subheader("Résultats de l'analyse")
 
+DEFECT_LABELS = {
+    "broken_large": "Cassure importante (broken_large)",
+    "broken_small": "Petite cassure (broken_small)",
+    "contamination": "Contamination (contamination)",
+    "good": "Aucun défaut (good)",
+}
+
 if st.session_state.result is not None:
 
     result = st.session_state.result
 
     status = result.get("status")
 
-    if status == "normal":
+    if status == "not_defective":
         st.success("Bouteille normale")
 
     elif status == "defective":
@@ -186,9 +193,10 @@ if st.session_state.result is not None:
         result.get("anomaly_score")
     )
 
+    defect_type = result.get("defect_type")
     st.write(
         "Type de défaut :",
-        result.get("defect_type") or "Aucun défaut"
+        DEFECT_LABELS.get(defect_type, defect_type or "Aucun défaut")
     )
 
     # Affichage de l'overlay et du masque
