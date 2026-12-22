@@ -109,8 +109,8 @@ def decide(anomaly_maps: torch.Tensor, config: dict):
     
     return image_scores, image_labels, pixel_masks
 
-def run_pipeline(image_bytes: bytes, directory=None, pretrained: bool = True):
-    """Octets d'une image -> (label de l'image, masque, score de l'image), sans dimension de lot."""
+def run_pipeline_with_features(image_bytes: bytes, directory=None, pretrained: bool = True):
+    """Exécute PatchCore et renvoie aussi les embeddings et la carte d'anomalie."""
     directory = Path(directory or os.getenv("MODEL_PATH", DEFAULT_MODEL_DIR))
     config = load_config(directory)
 
@@ -128,11 +128,19 @@ def run_pipeline(image_bytes: bytes, directory=None, pretrained: bool = True):
     patch_scores = compute_patch_scores(embeddings, memory_bank)      # (1, 784)
     anomaly_maps = generate_anomaly_maps(patch_scores, config)        # (1, 1, 224, 224)
     image_scores, image_labels, pixel_masks = decide(anomaly_maps, config)
-    
+
     # 4. Images de sortie : batch (1, 3, 224, 224, normalisé) est dé-normalisé dans make_mask_images
     mask_image, overlay_image = make_mask_images(batch, pixel_masks, config)
 
     # 5. Du lot (B = 1) à une seule image
-    return image_labels[0], image_scores[0], mask_image, overlay_image
+    return image_labels[0], image_scores[0], mask_image, overlay_image, embeddings, anomaly_maps, config
+
+
+def run_pipeline(image_bytes: bytes, directory=None, pretrained: bool = True):
+    """Octets d'une image -> (label de l'image, score, masque PIL, superposition PIL)."""
+    image_label, image_score, mask_image, overlay_image, _, _, _ = run_pipeline_with_features(
+        image_bytes, directory=directory, pretrained=pretrained
+    )
+    return image_label, image_score, mask_image, overlay_image
     # label : tenseur 0-dim (0 ou 1) | masque : (1, 1, 224, 224) de 0 et 1 | score : tenseur 0-dim
     # mask_image, overlay_image : images PIL 224 x 224
