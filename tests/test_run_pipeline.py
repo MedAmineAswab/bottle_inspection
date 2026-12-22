@@ -2,18 +2,60 @@ import json
 
 import torch
 
+from PIL import Image
 from src.patchcore_backend import run_pipeline
-from tests.test_pipeline import CONFIG, _png
+
+CONFIG_PATH = "models/patchcore_bottle/config.json"
 
 
 def test_run_pipeline_returns_unbatched_tensors(tmp_path):
-    torch.save(torch.randn(50, 1536), tmp_path / "memory_bank.pt")
-    config = dict(CONFIG, memory_bank={"file": "memory_bank.pt", "shape": [50, 1536], "sha256": None})
-    (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    # Charger la configuration existante
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        config = json.load(f)
 
-    label, mask, score = run_pipeline(_png(), tmp_path, pretrained=False)
+    # Créer une Memory Bank fictive
+    memory_bank = torch.randn(50, 1536)
 
-    assert label.shape == ()                         # tenseur sans dimension
+    torch.save(memory_bank, tmp_path / "memory_bank.pt")
+
+    # Adapter le chemin de la Memory Bank
+    config["memory_bank"]["file"] = "memory_bank.pt"
+    config["memory_bank"]["shape"] = [50, 1536]
+    config["memory_bank"]["sha256"] = None
+
+    # Créer une configuration temporaire
+    config_path = tmp_path / "config.json"
+
+    config_path.write_text(
+        json.dumps(config),
+        encoding="utf-8"
+    )
+
+    # Créer une image PNG de test
+    image = Image.new("RGB", (224, 224), color=(120, 120, 120))
+
+    image_path = tmp_path / "test.png"
+    image.save(image_path)
+
+    # Exécuter le pipeline
+    label, mask, score,overlay_image = run_pipeline(
+        image_path,
+        tmp_path,
+        pretrained=False
+    )
+
+    # Vérifier les sorties
+    assert isinstance(label, torch.Tensor)
+    assert label.shape == ()
+
+    assert isinstance(mask, torch.Tensor)
     assert mask.shape == (224, 224)
     assert set(torch.unique(mask).tolist()) <= {0, 1}
+
+    assert isinstance(score, torch.Tensor)
     assert score.shape == ()
+    
+    # Vérifier l'overlay
+    assert isinstance(overlay_image, Image.Image)
+    assert overlay_image.size == (224, 224)
+    assert overlay_image.mode == "RGB"
