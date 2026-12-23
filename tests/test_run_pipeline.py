@@ -52,12 +52,13 @@ def test_run_pipeline_returns_unbatched_tensors(tmp_path):
     
     # Vérifier le masque
     assert isinstance(mask_image, Image.Image)
+    assert mask_image.mode == "RGB"
     assert mask_image.size == (224, 224)
-    assert mask_image.mode in ("L", "1")
 
-    # Vérifier que le masque contient uniquement 0 et 1
     mask_values = set(mask_image.convert("L").getdata())
     assert mask_values <= {0, 255}
+
+
 
     assert isinstance(score, torch.Tensor)
     assert score.shape == ()
