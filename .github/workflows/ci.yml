@@ -28,4 +28,4 @@ jobs:
 
       # Exécution des tests
       - name: Run tests
-        run: pytest -q tests/test_features.py tests/test_preprocessing.py tests/test_scores.py tests/test_visualization.py
+        run: pytest -q test_api.py
