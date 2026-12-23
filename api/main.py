@@ -2,7 +2,7 @@
 from fastapi import FastAPI, File, UploadFile, HTTPException
 
 from api.image_utils import ImageValidationError
-from api.predictor import predict
+from api.predictor import predict, predict_test
 from api.schemas import PredictionResponse
 
 app = FastAPI(
@@ -103,7 +103,7 @@ async def predict_endpoint(image: UploadFile = File(...)):
         image_bytes = await image.read()
 
         # Envoyer les bytes au modèle PatchCore
-        result = predict(image_bytes)
+        result = predict_test(image_bytes)
 
         return PredictionResponse(**result)
 
