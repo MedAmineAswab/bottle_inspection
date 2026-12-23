@@ -40,7 +40,7 @@ def test_run_pipeline_returns_unbatched_tensors(tmp_path):
     image_bytes = buffer.getvalue()
 
     # Exécuter le pipeline
-    label, score, mask, overlay_image = run_pipeline(
+    label, score, mask_image, overlay_image = run_pipeline(
         image_bytes,
         tmp_path,
         pretrained=False
@@ -49,10 +49,15 @@ def test_run_pipeline_returns_unbatched_tensors(tmp_path):
     # Vérifier les sorties
     assert isinstance(label, torch.Tensor)
     assert label.shape == ()
+    
+    # Vérifier le masque
+    assert isinstance(mask_image, Image.Image)
+    assert mask_image.size == (224, 224)
+    assert mask_image.mode in ("L", "1")
 
-    assert isinstance(mask, torch.Tensor)
-    assert mask.shape == (224, 224)
-    assert set(torch.unique(mask).tolist()) <= {0, 1}
+    # Vérifier que le masque contient uniquement 0 et 1
+    mask_values = set(mask_image.convert("L").getdata())
+    assert mask_values <= {0, 255}
 
     assert isinstance(score, torch.Tensor)
     assert score.shape == ()
