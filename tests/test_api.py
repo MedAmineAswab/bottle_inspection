@@ -117,6 +117,7 @@ def test_predict_unsupported_format():
     )
 
     assert response.status_code == 400
+    
 def test_predict_internal_error_does_not_leak_details(monkeypatch):
     """Vérifie que l'erreur interne ne révèle pas de détails techniques."""
 
