@@ -28,4 +28,4 @@ jobs:
 
       # Exécution des tests
       - name: Run tests
-        run: pytest -q tests/test_api.py
+        run: pytest -q tests/test_run_pipeline.py
