@@ -78,9 +78,11 @@ def test_predict_test_missing_image():
 def test_predict_test_internal_error(monkeypatch):
     def fake_run_pipeline(*args, **kwargs):
         raise RuntimeError("Erreur de test")
-
-    monkeypatch.setattr("api.main.run_pipeline", fake_run_pipeline)
-
+    
+    monkeypatch.setattr(
+    "api.main.predict_test",
+    fake_run_pipeline
+)
     image_bytes = create_test_image("PNG")
 
     response = client.post(
@@ -121,8 +123,10 @@ def test_predict_test_internal_error_does_not_leak_details(monkeypatch):
     def fake_run_pipeline(*args, **kwargs):
         raise RuntimeError("SECRET_INTERNAL_PATH")
 
-    monkeypatch.setattr("api.main.run_pipeline", fake_run_pipeline)
-
+    monkeypatch.setattr(
+        "api.main.predict_test",
+        fake_run_pipeline
+    )
     image_bytes = create_test_image("PNG")
 
     response = client.post(

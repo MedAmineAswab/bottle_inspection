@@ -1,9 +1,12 @@
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
-
 from api.image_utils import ImageValidationError
 from api.predictor import predict, predict_test
 from api.schemas import PredictionResponse
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Bottle Inspection API",
@@ -107,17 +110,22 @@ async def predict_endpoint(image: UploadFile = File(...)):
 
         return PredictionResponse(**result)
 
-    except ImageValidationError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        )
+    except ValueError as error:
+        if str(error).startswith("Fichier invalide"):
+            raise HTTPException(
+                status_code=400,
+                detail="Image invalide ou format non supporté"
+            ) from error
 
-    except Exception as error:
-        import traceback
-        traceback.print_exc()
-
+        logger.exception("Erreur interne")
         raise HTTPException(
             status_code=500,
-            detail=str(error)
-        )
+            detail="Erreur interne du serveur"
+        ) from error
+
+    except Exception as error:
+        logger.exception("Erreur interne")
+        raise HTTPException(
+            status_code=500,
+            detail="Erreur interne du serveur"
+        ) from error

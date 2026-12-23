@@ -27,9 +27,18 @@ def build_transform(config: dict) -> transforms.Compose:
 def preprocess(image_bytes: bytes, config: dict):
     """Octets de l'image -> tenseur (1, 3, 224, 224), prêt pour le réseau."""
     try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        image = Image.open(io.BytesIO(image_bytes))
+
+        if image.format not in ("PNG", "JPEG"):
+            raise ValueError("Format d'image non supporté")
+
+        image = image.convert("RGB")
+
     except (UnidentifiedImageError, OSError) as error:
-        raise ValueError("fichier invalide : une image est attendue") from error
+        raise ValueError(
+            "Fichier invalide : une image est attendue"
+        ) from error
+        
     return build_transform(config)(image).unsqueeze(0)
 
 
