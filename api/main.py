@@ -43,3 +43,81 @@ async def predict_endpoint(image: UploadFile = File(...)):
             status_code=500,
             detail=str(error)
         )
+
+@app.post("/predict", response_model=PredictionResponse)
+async def predict_endpoint(image: UploadFile = File(...)):
+    try:
+        # Lire le contenu de l'image
+        image_bytes = await image.read()
+
+        # Envoyer les bytes au modèle PatchCore
+        result = predict(image_bytes)
+
+        return PredictionResponse(**result)
+
+    except ImageValidationError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
+@app.post("/predict", response_model=PredictionResponse)
+async def predict_endpoint(image: UploadFile = File(...)):
+    try:
+        # Lire le contenu de l'image
+        image_bytes = await image.read()
+
+        # Envoyer les bytes au modèle PatchCore
+        result = predict(image_bytes)
+
+        return PredictionResponse(**result)
+
+    except ImageValidationError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
+@app.post("/predict_test", response_model=PredictionResponse)
+async def predict_endpoint(image: UploadFile = File(...)):
+    try:
+        # Lire le contenu de l'image
+        image_bytes = await image.read()
+
+        # Envoyer les bytes au modèle PatchCore
+        result = predict(image_bytes)
+
+        return PredictionResponse(**result)
+
+    except ImageValidationError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )

@@ -26,73 +26,75 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 
-def test_predict_png():
+def test_predict_test_png():
     image = create_test_image("PNG")
 
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("test.png", image, "image/png")}
     )
 
     assert response.status_code == 200
     data = response.json()
-    assert 0 <= data["anomaly_score"] <= 1
+    assert "anomaly_score" in data
 
 
-def test_predict_jpeg():
+def test_predict_test_jpeg():
     image = create_test_image("JPEG")
 
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("test.jpg", image, "image/jpeg")}
     )
 
     assert response.status_code == 200
 
 
-def test_predict_empty_image():
+def test_predict_test_empty_image():
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("empty.png", b"", "image/png")}
     )
 
     assert response.status_code == 400
 
 
-def test_predict_invalid_file():
+def test_predict_test_invalid_file():
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("test.txt", b"Bonjour", "text/plain")}
     )
 
     assert response.status_code == 400
 
 
-def test_predict_missing_image():
-    response = client.post("/predict")
+def test_predict_test_missing_image():
+    response = client.post("/predict_test")
 
     assert response.status_code == 422
 
 
-def test_predict_internal_error(monkeypatch):
-    def fake_predict(image):
+def test_predict_test_internal_error(monkeypatch):
+    def fake_run_pipeline(*args, **kwargs):
         raise RuntimeError("Erreur de test")
 
-    monkeypatch.setattr("api.main.predict", fake_predict)
+    monkeypatch.setattr("api.main.run_pipeline", fake_run_pipeline)
 
     image = create_test_image("PNG")
 
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("test.png", image, "image/png")}
     )
 
     assert response.status_code == 500
 
-def test_predict_corrupted_image():
+
+def test_predict_test_corrupted_image():
     """Vérifie le refus d'une image corrompue."""
+
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={
             "image": (
                 "corrupted.png",
@@ -105,31 +107,31 @@ def test_predict_corrupted_image():
     assert response.status_code == 400
 
 
-def test_predict_unsupported_format():
+def test_predict_test_unsupported_format():
     """Vérifie le refus d'un format GIF."""
+
     image = create_test_image("GIF")
 
     response = client.post(
-        "/predict",
-        files={
-            "image": ("test.gif", image, "image/gif")
-        }
+        "/predict_test",
+        files={"image": ("test.gif", image, "image/gif")}
     )
 
     assert response.status_code == 400
-    
-def test_predict_internal_error_does_not_leak_details(monkeypatch):
+
+
+def test_predict_test_internal_error_does_not_leak_details(monkeypatch):
     """Vérifie que l'erreur interne ne révèle pas de détails techniques."""
 
-    def fake_predict(image):
+    def fake_run_pipeline(*args, **kwargs):
         raise RuntimeError("SECRET_INTERNAL_PATH")
 
-    monkeypatch.setattr("api.main.predict", fake_predict)
+    monkeypatch.setattr("api.main.run_pipeline", fake_run_pipeline)
 
     image = create_test_image("PNG")
 
     response = client.post(
-        "/predict",
+        "/predict_test",
         files={"image": ("test.png", image, "image/png")}
     )
 

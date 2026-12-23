@@ -81,3 +81,28 @@ def predict(image_bytes):
     }
 
     return result
+
+def predict_test(image_bytes) : 
+    
+    image_label, image_score, mask_image, overlay_image, _, _, _ = run_pipeline_with_features(image_bytes, directory, True)
+        
+    # Convertir le tenseur en entier Python
+    if isinstance(image_label, torch.Tensor):
+        image_label = image_label.item()
+    
+    if image_label == 1 : 
+        status = "defective"
+        defect_type = "broken_small"
+    else : 
+        status = "not_defective"
+        defect_type = "good"
+    
+    result = {
+        "status": status,
+        "anomaly_score": float(image_score),
+        "defect_type": defect_type,
+        "mask": encode_image(mask_image),
+        "image": encode_image(overlay_image)
+    }
+
+    return result
