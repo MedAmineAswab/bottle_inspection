@@ -111,21 +111,7 @@ async def predict_endpoint(image: UploadFile = File(...)):
         return PredictionResponse(**result)
 
     except ValueError as error:
-        if str(error).startswith("Fichier invalide"):
-            raise HTTPException(
-                status_code=400,
-                detail="Image invalide ou format non supporté"
-            ) from error
-
-        logger.exception("Erreur interne")
         raise HTTPException(
-            status_code=500,
-            detail="Erreur interne du serveur"
-        ) from error
-
-    except Exception as error:
-        logger.exception("Erreur interne")
-        raise HTTPException(
-            status_code=500,
-            detail="Erreur interne du serveur"
+            status_code=400,
+            detail="Image invalide ou format non supporté"
         ) from error
