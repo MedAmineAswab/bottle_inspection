@@ -99,19 +99,31 @@ async def predict_endpoint(image: UploadFile = File(...)):
             detail=str(error)
         )
 
-@app.post("/predict_test", response_model=PredictionResponse)
+@app.post("/predict_test")
 async def predict_endpoint(image: UploadFile = File(...)):
+
+    image_bytes = await image.read()
+
+    if not image_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail="Image vide"
+        )
+
     try:
-        # Lire le contenu de l'image
-        image_bytes = await image.read()
-
-        # Envoyer les bytes au modèle PatchCore
         result = predict_test(image_bytes)
-
-        return PredictionResponse(**result)
+        return result
 
     except ValueError as error:
         raise HTTPException(
             status_code=400,
             detail="Image invalide ou format non supporté"
+        ) from error
+
+    except Exception as error:
+        logger.exception("Erreur interne pendant la prédiction")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Erreur interne du serveur"
         ) from error
