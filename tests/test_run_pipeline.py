@@ -1,5 +1,5 @@
 import json
-
+import io
 import torch
 
 from PIL import Image
@@ -30,16 +30,18 @@ def test_run_pipeline_returns_unbatched_tensors(tmp_path):
         json.dumps(config),
         encoding="utf-8"
     )
-
+    
     # Créer une image PNG de test
     image = Image.new("RGB", (224, 224), color=(120, 120, 120))
 
-    image_path = tmp_path / "test.png"
-    image.save(image_path)
+    # Encoder l'image en bytes
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    image_bytes = buffer.getvalue()
 
     # Exécuter le pipeline
-    label, mask, score,overlay_image = run_pipeline(
-        image_path,
+    label, score, mask, overlay_image = run_pipeline(
+        image_bytes,
         tmp_path,
         pretrained=False
     )
