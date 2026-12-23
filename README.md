@@ -1,114 +1,276 @@
-# bottle-inspection : détection de défauts sur bouteilles
+# Bottle Inspection -- QualiGlass AI
 
-Application d'inspection visuelle : l'utilisateur dépose la photo d'une bouteille (même type de prise de vue que la catégorie `bottle` du jeu MVTec AD) et obtient en retour :
+**Automated Visual Quality Inspection for Bottles using Deep Learning**
 
-- le **pourcentage de défaut**, s'il y en a un ;
-- le **type de défaut** ;
-- le **masque du défaut**, superposé à l'image.
+QualiGlass AI est une application d'inspection visuelle automatisée
+permettant d'analyser des images de bouteilles afin de détecter et
+d'identifier d'éventuels défauts à l'aide de **PatchCore**, une méthode
+de détection d'anomalies basée sur le Deep Learning.
 
-Projet réalisé en trinôme. Il reprend la démarche du projet fil rouge `sentiment-app` (cadrage, environnement, dépôt Git, tests), appliquée à un cas de vision par ordinateur.
+L'utilisateur importe une image de bouteille et reçoit un résultat
+d'analyse comprenant :
 
-## État d'avancement
+-   **Statut** : `normal` ou `défectueuse`.
+-   **Type de défaut** : `good`, `contamination`, `broken_large` ou
+    `broken_small`.
+-   **Score d'anomalie** : estimation du niveau d'anomalie détecté.
+-   **Masque du défaut** : localisation des zones anormales sur l'image.
+-   **Image superposée** : visualisation du masque sur l'image originale
+    lorsque la bouteille est défectueuse.
 
-| Étape | Contenu | Statut |
-| --- | --- | --- |
-| TP1 | Environnement Python 3.11, structure du dépôt, fiches de cadrage, dépôt GitHub | en cours (fiches à rédiger) |
-| Suite | Modèle de détection, API, interface | à venir |
+Le projet utilise la catégorie `bottle` du dataset **MVTec AD**.
 
-## Architecture visée
+------------------------------------------------------------------------
 
-```text
-photo de bouteille --> interface Streamlit --> API FastAPI --> modèle de détection
-                                                                  |
-        % de défaut + type + masque superposé  <------------------+
+## Fonctionnalités
+
+-   Importation et analyse d'images de bouteilles.
+-   Détection automatique des anomalies à l'aide de PatchCore.
+-   Identification de la catégorie du défaut.
+-   Détermination du statut de la bouteille : `normal` ou `défectueuse`.
+-   Génération et affichage du masque des anomalies.
+-   Visualisation de l'image originale et de l'image avec le masque
+    superposé.
+-   Communication entre l'interface utilisateur et le modèle via une API
+    REST.
+
+### Résultats de l'inspection
+
+  Type de défaut    Statut          Masque et superposition
+  ----------------- --------------- -------------------------
+  `good`            `normal`        Non requis
+  `contamination`   `défectueuse`   Fournis
+  `broken_large`    `défectueuse`   Fournis
+  `broken_small`    `défectueuse`   Fournis
+
+------------------------------------------------------------------------
+
+## Approche de Deep Learning : PatchCore
+
+PatchCore est une méthode de détection d'anomalies qui apprend les
+caractéristiques visuelles des images normales, puis détecte les écarts
+observés sur les images analysées.
+
+Dans ce projet, le modèle est entraîné à partir des images de bouteilles
+conformes. Lors de l'inférence, il compare les caractéristiques de
+l'image à celles mémorisées pendant l'entraînement afin d'estimer le
+caractère anormal de chaque région.
+
+Principales étapes :
+
+1.  Extraction des caractéristiques visuelles à l'aide d'un **ResNet50**
+    pré-entraîné sur ImageNet.
+2.  Extraction des représentations intermédiaires depuis les couches
+    `layer2` et `layer3`.
+3.  Construction d'une mémoire de caractéristiques (*Memory Bank*).
+4.  Réduction de la mémoire à l'aide du **Greedy Coreset Sampling**.
+5.  Calcul des distances entre les caractéristiques de l'image analysée
+    et celles de la mémoire.
+6.  Génération d'une carte d'anomalies (*Anomaly Map*).
+7.  Production d'un score d'anomalie et localisation des zones suspectes
+    à l'aide d'un masque.
+
+------------------------------------------------------------------------
+
+## Architecture du projet
+
+L'application repose sur une architecture modulaire séparant l'interface
+utilisateur, l'API, les composants de traitement et les modèles
+d'intelligence artificielle.
+
+``` text
+                  Utilisateur
+                       |
+                       v
+              Interface Streamlit
+                       |
+                       | Image de bouteille
+                       v
+                   API FastAPI
+                       |
+                       v
+              Prétraitement image
+                       |
+                       v
+                Modèle PatchCore
+                       |
+                       v
+              Analyse et détection
+                       |
+                       v
+                 Résultats JSON
+                       |
+                       v
+              Interface Streamlit
+                       |
+                       v
+          Affichage des résultats :
+          - Statut : normal / défectueuse
+          - Type de défaut
+          - Score d'anomalie
+          - Masque du défaut
+          - Image avec masque superposé
 ```
 
-L'interface ne charge jamais le modèle : elle passe par l'API, qui est le seul point d'accès au modèle.
+L'interface Streamlit ne charge pas directement le modèle. Toutes les
+requêtes d'analyse passent par l'API FastAPI, qui assure le
+prétraitement, l'exécution de l'inférence et le retour des résultats.
 
-### Architecture de l'interface Streamlit (Membre C : AMMAL MEHDI)
+------------------------------------------------------------------------
 
-L'interface Streamlit (`ui/app.py`) assure l'interaction avec l'utilisateur et la communication avec l'API FastAPI.
+## Technologies utilisées
 
-Fonctionnement :
+  Catégorie               Technologies
+  ----------------------- ----------------------
+  Langage                 Python 3.11
+  Deep Learning           PyTorch, Torchvision
+  Anomaly Detection       PatchCore
+  Backbone                ResNet50
+  Computer Vision         OpenCV, Pillow
+  API                     FastAPI, Uvicorn
+  Interface utilisateur   Streamlit
+  Tests                   Pytest
+  Conteneurisation        Docker
+  CI/CD                   GitHub Actions
+  Dataset                 MVTec AD
 
-1. Affichage du titre du projet et de l'état de connexion à l'API.
-2. Importation d'une seule image de bouteille.
-3. Vérification si l'image a déjà été analysée afin d'éviter les doublons.
-4. Envoi de l'image originale à l'API pour analyse.
-5. Récupération des résultats retournés par l'API.
-6. Affichage du résultat :
-   - État de la bouteille : normale ou défectueuse.
-   - Pourcentage de défaut.
-   - Type de défaut.
-   - Image originale et masque du défaut côte à côte.
-   - Image avec le masque superposé.
+------------------------------------------------------------------------
 
-**Architecture de communication :**
+## Dataset
 
-```text
-Utilisateur
-    |
-    v
-Interface Streamlit (ui/app.py)
-    |
-    | Image originale
-    v
-API FastAPI (app/)
-    |
-    | Prétraitement de l'image
-    v
-Modèle IA
-    |
-    | Prédiction et masque
-    v
-API FastAPI
-    |
-    | Résultats JSON
-    v
-Interface Streamlit
-    |
-    v
-Affichage des résultats
+Le projet utilise la catégorie `bottle` du dataset **MVTec Anomaly
+Detection (MVTec AD)**.
+
+Le dataset contient des images de bouteilles normales et défectueuses.
+Les catégories étudiées sont :
+
+  Catégorie         Description
+  ----------------- ----------------------------------
+  `good`            Bouteille sans défaut
+  `contamination`   Présence de contamination
+  `broken_large`    Défaut de casse important
+  `broken_small`    Défaut de casse de petite taille
+
+Les masques de segmentation fournis par le dataset permettent d'évaluer
+la capacité du modèle à localiser précisément les anomalies au niveau
+des pixels.
+
+**Source du dataset :** [MVTec AD -- Anomaly Detection
+Dataset](https://www.mvtec.com/company/research/datasets/mvtec-ad)
+
+------------------------------------------------------------------------
+
+## Installation et démarrage
+
+### 1. Cloner le dépôt
+
+``` bash
+git clone <REPOSITORY_URL>
+cd bottle_inspection
 ```
 
-## Démarrage rapide
+### 2. Créer un environnement virtuel
 
-```powershell
-py -3.11 -m venv .venv
+``` bash
+python -3.11 -m venv .venv
+```
+
+Activer l'environnement :
+
+**Windows (PowerShell) :**
+
+``` powershell
 .venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS :**
+
+``` bash
+source .venv/bin/activate
+```
+
+### 3. Installer les dépendances
+
+``` bash
 pip install -r requirements.txt
-python scripts/check_setup.py    # diagnostic : versions, dossiers, Git, fiches
-python -m pytest -q
 ```
 
-Tant que les fiches de cadrage ne sont pas remplies et que le dépôt Git n'est pas initialisé, le diagnostic signale des erreurs et des avertissements : c'est attendu.
+### 4. Lancer l'API FastAPI
 
-## Structure
-
-```text
-bottle-inspection/
-├── README.md
-├── requirements.txt      # dépendances du projet
-├── .gitignore, .env.example, pytest.ini, Makefile
-├── .github/              # intégration continue
-├── data/                 # images (jamais dans Git)
-├── models/               # modèles entraînés (jamais dans Git)
-├── app/                  # API FastAPI (à venir)
-├── ui/                   # interface Streamlit (à venir)
-├── tests/                # pytest
-├── scripts/              # setup, diagnostic, création de fiche
-└── docs/cadrage/         # fiches de cadrage (cas1 à cas3)
+``` bash
+uvicorn api.main:app --reload --port 8001
 ```
 
-## Points de cadrage à trancher
+### 5. Lancer l'interface Streamlit
 
-- **Pourcentage de défaut** : surface du masque rapportée à la bouteille, ou score d'anomalie normalisé.
-- **Type de défaut** : un modèle de détection non supervisé donne un score et un masque, pas une classe ; la méthode de classification reste à choisir
+Dans un second terminal :
 
-## Membres du trinôme
+``` bash
+streamlit run ui/app.py
+```
 
-| Rôle | Nom | Identifiant GitHub | Travail de la semaine 1 |
-| --- | --- | --- | --- |
-| Membre A | [ASWAB MOHAMED AMINE] | [@MedAmineAswab] | |
-| Membre B | [MOUSSAOUI REDA] | [@MOUSSOAUIREDA] | |
-| Membre C | [AMMAL MEHDI] | [@mehdi13304] | |
+L'interface sera accessible depuis le navigateur à l'adresse :
+
+``` text
+http://localhost:8501
+```
+
+La documentation interactive de l'API est disponible à :
+
+``` text
+http://localhost:8001/docs
+```
+
+------------------------------------------------------------------------
+
+## Structure du dépôt
+
+``` text
+bottle_inspection/
+├── api/                  # API FastAPI
+├── ui/                   # Interface Streamlit
+├── src/                  # Prétraitement, PatchCore, visualisation
+├── cnn/                  # Classification des défauts et entraînement
+├── models/               # Configuration et banque PatchCore
+├── tests/                # Tests pytest
+├── scripts/              # Scripts utilitaires
+├── docs/
+│   └── cadrage/          # Cadrage du projet
+├── .github/
+│   └── workflows/        # Intégration continue
+└── requirements.txt      # Dépendances Python
+```
+
+------------------------------------------------------------------------
+
+## Tests
+
+Les tests automatisés sont exécutés avec Pytest :
+
+``` bash
+python -m pytest -v
+```
+
+Ils permettent notamment de vérifier le bon fonctionnement des endpoints
+de l'API et la gestion des requêtes d'inspection.
+
+------------------------------------------------------------------------
+
+## Membres du projet
+
+Projet réalisé en trinôme.
+
+  ----------------------------------------------------------------------------------------------------
+  Rôle                    Nom                     GitHub
+  ----------------------- ----------------------- ----------------------------------------------------
+  Membre A                Mohamed Amine Aswab     [@MedAmineAswab](https://github.com/MedAmineAswab)
+
+  Membre B                Reda Moussaoui          [@MOUSSOAUIREDA](https://github.com/MOUSSOAUIREDA)
+
+  Membre C                Mehdi Ammal             [@mehdi13304](https://github.com/mehdi13304)
+  ----------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+**QualiGlass AI -- Deep Learning for Automated Bottle Quality
+Inspection**
