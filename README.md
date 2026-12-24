@@ -232,6 +232,9 @@ bottle_inspection/
 ├── src/                  # Prétraitement, PatchCore, visualisation
 ├── cnn/                  # Classification des défauts et entraînement
 ├── models/               # Configuration et banque PatchCore
+├── notebooks/            # Notebooks et travaux expérimentaux
+│   ├── 01_mvtec_ad_exp.ipynb - Colab.pdf
+│   └── Patch_Core_Train_Evaluation.ipynb - Colab.pdf
 ├── tests/                # Tests pytest
 ├── scripts/              # Scripts utilitaires
 ├── docs/
@@ -240,6 +243,10 @@ bottle_inspection/
 │   └── workflows/        # Intégration continue
 └── requirements.txt      # Dépendances Python
 ```
+
+Le dossier `notebooks/` regroupe les documents exportés depuis Google
+Colab relatifs à l'exploration du dataset MVTec AD, ainsi qu'à
+l'entraînement et à l'évaluation de PatchCore.
 
 ------------------------------------------------------------------------
 
@@ -266,10 +273,8 @@ Projet réalisé en trinôme.
   Membre A                Mohamed Amine Aswab     [@MedAmineAswab](https://github.com/MedAmineAswab)
 
   Membre B                Reda Moussaoui          [@MOUSSOAUIREDA](https://github.com/MOUSSOAUIREDA)
-  
-  Membre C                Mehdi Ammal             [@mehdi13304](https://github.com/mehdi13304)
 
-  
+  Membre C                Mehdi Ammal             [@mehdi13304](https://github.com/mehdi13304)
   ----------------------------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
